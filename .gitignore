@@ -1,0 +1,16 @@
+# dependências e builds
+node_modules/
+dist/
+.venv/
+__pycache__/
+
+# segredos e configuração local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# provas oficiais (PDF) e saídas do importador ficam só no PC
+*.pdf
+importador/saida/
+importador/cache/
