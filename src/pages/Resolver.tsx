@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { supabase } from '../lib/supabase'
 import type { Materia, Prova, QuestaoCompleta, Topico } from '../lib/tipos'
 import { cx, Erro, Rotulo, Titulo } from '../ui'
@@ -8,6 +8,7 @@ import { QuestaoView } from './QuestaoView'
 type Resultado = { questao: QuestaoCompleta; resposta: string | null; correta: boolean | null }
 
 export default function Resolver() {
+  const idsRevisao = (useLocation().state as { ids?: string[] } | null)?.ids
   const [materias, setMaterias] = useState<Materia[]>([])
   const [topicos, setTopicos] = useState<Topico[]>([])
   const [provas, setProvas] = useState<Prova[]>([])
@@ -24,7 +25,12 @@ export default function Resolver() {
     supabase.from('materias').select('id,nome').order('nome').then(({ data }) => setMaterias(data ?? []))
     supabase.from('topicos').select('id,materia_id,nome,concluido').then(({ data }) => setTopicos(data ?? []))
     supabase.from('provas').select('id,banca,orgao,cargo,ano,tipo').then(({ data }) => setProvas(data ?? []))
-  }, [])
+    if (idsRevisao?.length) // vindo de "Revisão do dia": abre direto essas questões
+      supabase.from('questoes').select('*, provas(id,banca,orgao,cargo,ano,tipo), textos(conteudo)').in('id', idsRevisao).then(({ data }) => {
+        const porId = new Map((data as unknown as QuestaoCompleta[]).map((q) => [q.id, q]))
+        setLista(idsRevisao.flatMap((id) => (porId.has(id) ? [porId.get(id)!] : [])))
+      })
+  }, [idsRevisao])
 
   async function montar() {
     setErro(null); setAviso(null)

@@ -27,6 +27,23 @@ DEMO = [
     ),
 ]
 
+_INSS_B = ["1-14=Língua Portuguesa", "15-20=Ética no Serviço Público", "21-26=Direito Constitucional", "27-40=Direito Administrativo", "41-45=Informática", "46-50=Raciocínio Lógico"]
+for _n, _dia in (("760", "27/11/2022"), ("787", "11/12/2022")):
+    DEMO.append(dict(
+        nome=f"inss-2022-{_n}-basicos", prova=f"cebraspe-inss22/{_n}_INSS_CB1_01.PDF", gabarito=f"cebraspe-inss22/GAB_DEFINITIVO_{_n}_INSS_CB1_01.PDF",
+        orgao="INSS", cargo="Técnico do Seguro Social (conhecimentos básicos)", ano=2022, tipo=f"Certo/Errado, aplicação {_dia}", faixas=_INSS_B,
+    ))
+    DEMO.append(dict(
+        nome=f"inss-2022-{_n}-especificos", prova=f"cebraspe-inss22/{_n}_INSS_001_01.PDF", gabarito=f"cebraspe-inss22/GAB_DEFINITIVO_{_n}_INSS_001_01.PDF",
+        orgao="INSS", cargo="Técnico do Seguro Social (conhecimentos específicos)", ano=2022, tipo=f"Certo/Errado, aplicação {_dia}", faixas=["51-120=Direito Previdenciário e Seguridade Social"],
+    ))
+
+DEMO.append(dict(
+    nome="mec-2023-basicos", prova="cebraspe-outros/900_MEC_CB1_01.PDF", gabarito="cebraspe-outros/GAB_DEFINITIVO_900_MEC_CB1_01.PDF",
+    orgao="MEC", cargo="Cargos de nível superior (conhecimentos básicos)", ano=2023, tipo="Certo/Errado",
+    faixas=["1-15=Língua Portuguesa", "16-36=Direito Constitucional e Administrativo", "37-45=Administração Pública", "46-50=Atualidades"],
+))
+
 
 def main() -> None:
     for d in DEMO:

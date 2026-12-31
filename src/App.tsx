@@ -6,12 +6,14 @@ import Historico from './pages/Historico'
 import { Cadastro, Login } from './pages/Entrar'
 import Materias from './pages/Materias'
 import Metas from './pages/Metas'
+import Metodo from './pages/Metodo'
 import NovaQuestao from './pages/NovaQuestao'
 import Questoes from './pages/Questoes'
 import Registrar from './pages/Registrar'
+import Revisao from './pages/Revisao'
 import Resolver from './pages/Resolver'
 
-const itens: [string, string][] = [['/', 'Painel'], ['/resolver', 'Resolver'], ['/questoes', 'Questões'], ['/registrar', 'Registrar estudo'], ['/historico', 'Histórico'], ['/materias', 'Matérias'], ['/metas', 'Metas']]
+const itens: [string, string][] = [['/', 'Painel'], ['/revisao', 'Revisão do dia'], ['/resolver', 'Resolver'], ['/questoes', 'Questões'], ['/registrar', 'Registrar estudo'], ['/historico', 'Histórico'], ['/materias', 'Matérias'], ['/metas', 'Metas'], ['/metodo', 'Método']]
 
 function Layout() {
   const { sessao } = useSessao()
@@ -51,6 +53,8 @@ export default function App() {
               <Route path="questoes" element={<Questoes />} />
               <Route path="questoes/nova" element={<NovaQuestao />} />
               <Route path="resolver" element={<Resolver />} />
+              <Route path="revisao" element={<Revisao />} />
+              <Route path="metodo" element={<Metodo />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
