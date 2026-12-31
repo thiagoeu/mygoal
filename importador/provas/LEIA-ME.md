@@ -29,7 +29,8 @@ Ressalvas que importam ao estudar com elas:
 - **FCC**: cópia pública (eticaconcursos.com.br); não se sabe se o gabarito é o preliminar ou o definitivo.
 - **AOCP**: cópia pública; UFABC 2025 é gabarito preliminar.
 - **IBFC**: gabaritos pós-recurso, dos portais da banca.
-- **Cesgranrio** e **Quadrix**: baixadas, mas o importador ainda não as lê com segurança (não foram importadas).
+- **Cesgranrio**: gabaritos oficiais, mas só a versão 1 do caderno (BB e Banrisul têm 5 versões, com a ordem das alternativas trocada).
+- **Quadrix**: baixadas, mas o importador ainda não as lê com segurança (não foram importadas).
 - **PC-RJ 2021**: o PDF oficial do gabarito tem a tabela cortada; 30 questões ficam "sem gabarito".
 
 Para importar tudo: `python -m importador.demo` e, para cada pasta em `importador/saida/`, `python -m importador enviar <pasta>`.

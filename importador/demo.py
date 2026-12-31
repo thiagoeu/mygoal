@@ -48,7 +48,21 @@ DEMO.append(dict(
 # Fontes e ressalvas de cada arquivo: LEIA-ME.md da pasta da banca.
 _VUN = "Gabarito preliminar (Vunesp), cópia do espelho público"
 _FCC = "Espelho público (eticaconcursos), gabarito do caderno Tipo 1"
+_BB = ["1-10=Língua Portuguesa", "11-15=Língua Inglesa", "16-20=Matemática", "21-25=Atualidades do Mercado Financeiro", "26-30=Matemática Financeira",
+       "31-40=Conhecimentos Bancários", "41-55=Informática", "56-70=Vendas e Negociação"]  # do próprio gabarito da Cesgranrio
 _MULT = [
+    dict(nome="cesgranrio-caixa-2021-tecnico-bancario", banca="cesgranrio", prova="cesgranrio/cesgranrio-caixa-tecnico-bancario-2021-prova.pdf", gabarito="cesgranrio/cesgranrio-caixa-tecnico-bancario-2021-gabarito.pdf",
+         orgao="Caixa Econômica Federal", cargo="Técnico Bancário Novo", ano=2021, tipo="Gabarito oficial (Cesgranrio), caderno C",
+         faixas=["1-10=Língua Portuguesa", "11-20=Matemática Financeira", "21-30=Conhecimentos Bancários", "31-35=Probabilidade e Estatística", "36-45=Informática", "46-60=Atendimento Bancário"]),
+    dict(nome="cesgranrio-bb-2021-escriturario", banca="cesgranrio", prova="cesgranrio/cesgranrio-bb-escriturario-2021-prova.pdf", gabarito="cesgranrio/cesgranrio-bb-escriturario-2021-gabarito.pdf",
+         orgao="Banco do Brasil", cargo="Escriturário - Agente Comercial", ano=2021, tipo="Gabarito oficial (Cesgranrio), Prova A, versão 1",
+         faixas=_BB),
+    dict(nome="cesgranrio-bb-2023-escriturario", banca="cesgranrio", prova="cesgranrio/cesgranrio-bb-escriturario-2023-prova.pdf", gabarito="cesgranrio/cesgranrio-bb-escriturario-2023-gabarito.pdf",
+         orgao="Banco do Brasil", cargo="Escriturário - Agente Comercial", ano=2023, tipo="Gabarito oficial (Cesgranrio), Prova A, versão 1",
+         faixas=_BB),
+    dict(nome="cesgranrio-banrisul-2022-escriturario", banca="cesgranrio", prova="cesgranrio/cesgranrio-banrisul-escriturario-2022-prova.pdf", gabarito="cesgranrio/cesgranrio-banrisul-escriturario-2022-gabarito.pdf",
+         orgao="Banrisul", cargo="Escriturário", ano=2023, tipo="Gabarito oficial (Cesgranrio), versão 1",
+         faixas=["1-15=Língua Portuguesa", "16-20=Matemática", "21-25=Atualidades do Mercado Financeiro", "26-35=Matemática Financeira", "36-45=Conhecimentos Bancários", "46-55=Informática", "56-75=Vendas e Negociação", "76-80=Ética e Diversidade"]),
     dict(nome="fgv-tce-rr-2025-tecnico-adm", banca="fgv", prova="fgv/fgv-tcerr-tecnico-administrativo-2025-prova.pdf", gabarito="fgv/fgv-tcerr-tecnico-administrativo-2025-gabarito.pdf",
          secao_gabarito="Técnico Administrativo - TIPO 1", orgao="TCE-RR", cargo="Técnico Administrativo", ano=2025, tipo="Múltipla escolha A-E (FGV), caderno Tipo 1",
          faixas=["1-10=Língua Portuguesa", "11-20=Raciocínio Lógico e Matemática", "21-60=Conhecimentos Específicos", "61-70=Informática"]),

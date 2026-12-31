@@ -58,3 +58,13 @@ def test_converte_dataset_oab(tmp_path, monkeypatch):
     assert fonte_oab.converter([linha(1, "CIVIL"), linha(2, None)]) == ["oab-2010-01"]  # sem área informada: fica de fora
     q = json.loads((tmp_path / "oab-2010-01" / "prova.json").read_text(encoding="utf-8"))["questoes"]
     assert [(x["materia"], x["gabarito"], x["status"]) for x in q] == [("Direito Civil", "B", "ok")]
+
+
+def test_alternativas_na_mesma_linha_e_pagina_de_instrucoes(tmp_path):
+    prova = _pdf(tmp_path / "p.pdf", ["INSTRUÇÕES", "1. Marque a) no cartão", "a) um", "b) dois"])
+    doc = pymupdf.open(prova)
+    p = doc.new_page()
+    p.insert_text((40, 60), "1 Qual é a resposta? (A) um (B) dois (C) três (D) quatro (E) cinco", fontsize=9)
+    doc.save(tmp_path / "q.pdf")
+    qs = multipla.extrair_questoes(ler_documento(str(tmp_path / "q.pdf")), {1})
+    assert len(qs) == 1 and qs[0]["alternativas"]["C"] == "três" and set(qs[0]["alternativas"]) == set("ABCDE")

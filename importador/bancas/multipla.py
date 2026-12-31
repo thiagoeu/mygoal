@@ -39,6 +39,15 @@ def _titulo_de_materia(texto: str, apelidos: dict[str, str], uma_linha: bool) ->
     return None
 
 
+RE_NUMERO_SOLTO = re.compile(r"^(\d{1,3})\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ“\"(].*)$")
+_RE_ALT_INLINE = re.compile(r"\s(?=\([A-E]\)\s)")
+
+
+def _fragmentos(t: str) -> list[str]:
+    """Alternativas escritas na mesma linha do enunciado ("... (A) x (B) y") viram uma linha cada."""
+    return _RE_ALT_INLINE.split(t)
+
+
 def linha_y1(linha) -> float:
     return max(s_.y1 for s_ in linha.spans)
 
@@ -61,68 +70,76 @@ def extrair_questoes(doc: Documento, numeros_validos: set[int] | None = None) ->
             return n == esperado or (numeros_validos is not None and n in numeros_validos and n - esperado <= 3)
         return n > esperado - 1 and n - esperado <= 3 and (numeros_validos is None or n in numeros_validos)
 
+    # as páginas de instruções antes da primeira questão também têm "a)" e números soltos: começa na 1ª página com "(A)"
+    primeira = next((b.pagina for b in doc.blocos if any(re.search(r"\(A\)", l.texto) for l in b.linhas)), 0)
     for b in doc.blocos:
+        if b.pagina < primeira:
+            continue
+        if len(b.linhas) == 1 and b.x0 < 38 and re.fullmatch(r"\d{1,3}", b.linhas[0].texto.strip()):
+            continue  # número de linha do texto na margem esquerda (Cesgranrio), não rótulo de questão
         for i, linha in enumerate(b.linhas):
-            t = linha.texto.strip()
-            if not t or RE_LIXO.match(t):
-                continue
-            m = RE_NUMERO.match(t)
-            resto = ""
-            if not m:
-                m = RE_NUMERO_INLINE.match(t)
-                resto = m[2] if m else ""
-            if m and aceito(int(m[1])) and (atual is None or atual["tem_alt"] or int(m[1]) == esperado):
-                n = int(m[1])
-                intervalo = RE_INTERVALO.search(" ".join(pendente))
-                if pendente:
-                    base = {"texto": "\n\n".join(pendente), "blocos": list(pendente_blocos), "ate": int(intervalo[2]) if intervalo else n}
-                if base and n > base["ate"]:
-                    base = None
-                atual = {
-                    "numero": n, "tipo": "multipla_escolha", "secao": secao, "linhas": [], "alternativas": {},
-                    "blocos": [b], "contexto": base["texto"] if base else None,
-                    "contexto_blocos": list(base["blocos"]) if base else [], "tem_alt": False,
-                }
-                if resto:
-                    atual["linhas"].append(resto)
-                questoes.append(atual)
-                pendente, pendente_blocos, alt_atual, ultimo_bloco_alt = [], [], None, None
-                esperado = n + 1
-                continue
-            titulo = _titulo_de_materia(t, apelidos, len(b.linhas) == 1)
-            if titulo and (atual is None or atual["tem_alt"]):
-                secao = titulo
-                continue
-            if atual is None:
-                continue
-            ma = RE_ALT.match(t)
-            letra = ((ma[1] or ma[3]).upper() if ma else None)
-            if ma and ((alt_atual is None and letra == "A") or (alt_atual is not None and LETRAS.index(letra) == LETRAS.index(alt_atual) + 1)):
-                alt_atual = letra
-                atual["alternativas"][alt_atual] = [ma[2] or ma[4] or ""]
-                atual["tem_alt"] = True
-                ultimo_bloco_alt, ultimo_y1 = b, linha_y1(linha)
+            for k, t in enumerate(_fragmentos(linha.texto.strip())):
+                if not t or RE_LIXO.match(t):
+                    continue
+                m = RE_NUMERO.match(t)
+                resto = ""
+                if not m:
+                    m = RE_NUMERO_INLINE.match(t)
+                    resto = m[2] if m else ""
+                if not m and i == 0 and k == 0 and (ms := RE_NUMERO_SOLTO.match(t)) and int(ms[1]) == esperado:
+                    m, resto = ms, ms[2]  # Cesgranrio: "12 Texto do enunciado..." (só o número esperado, no início do bloco)
+                if m and aceito(int(m[1])) and (atual is None or atual["tem_alt"] or int(m[1]) == esperado):
+                    n = int(m[1])
+                    intervalo = RE_INTERVALO.search(" ".join(pendente))
+                    if pendente:
+                        base = {"texto": "\n\n".join(pendente), "blocos": list(pendente_blocos), "ate": int(intervalo[2]) if intervalo else n}
+                    if base and n > base["ate"]:
+                        base = None
+                    atual = {
+                        "numero": n, "tipo": "multipla_escolha", "secao": secao, "linhas": [], "alternativas": {},
+                        "blocos": [b], "contexto": base["texto"] if base else None,
+                        "contexto_blocos": list(base["blocos"]) if base else [], "tem_alt": False,
+                    }
+                    if resto:
+                        atual["linhas"].append(resto)
+                    questoes.append(atual)
+                    pendente, pendente_blocos, alt_atual, ultimo_bloco_alt = [], [], None, None
+                    esperado = n + 1
+                    continue
+                titulo = _titulo_de_materia(t, apelidos, len(b.linhas) == 1)
+                if titulo and (atual is None or atual["tem_alt"]):
+                    secao = titulo
+                    continue
+                if atual is None:
+                    continue
+                ma = RE_ALT.match(t)
+                letra = ((ma[1] or ma[3]).upper() if ma else None)
+                if ma and ((alt_atual is None and letra == "A") or (alt_atual is not None and LETRAS.index(letra) == LETRAS.index(alt_atual) + 1)):
+                    alt_atual = letra
+                    atual["alternativas"][alt_atual] = [ma[2] or ma[4] or ""]
+                    atual["tem_alt"] = True
+                    ultimo_bloco_alt, ultimo_y1 = b, linha_y1(linha)
+                    if b not in atual["blocos"]:
+                        atual["blocos"].append(b)
+                    continue
+                if alt_atual and atual["tem_alt"]:
+                    colado = b is ultimo_bloco_alt or (
+                        ultimo_bloco_alt is not None and (b.pagina, b.coluna) == (ultimo_bloco_alt.pagina, ultimo_bloco_alt.coluna)
+                        and 0 <= min(s_.y0 for s_ in linha.spans) - ultimo_y1 < 6
+                    )
+                    if colado or alt_atual != "E":
+                        atual["alternativas"][alt_atual].append(t)
+                        ultimo_bloco_alt, ultimo_y1 = b, linha_y1(linha)
+                    else:  # depois da última alternativa, outro bloco: texto-base da(s) próxima(s) questão(ões)
+                        if not pendente_blocos or pendente_blocos[-1] is not b:
+                            pendente.append(t)
+                            pendente_blocos.append(b)
+                        else:
+                            pendente[-1] += " " + t
+                    continue
+                atual["linhas"].append(t)
                 if b not in atual["blocos"]:
                     atual["blocos"].append(b)
-                continue
-            if alt_atual and atual["tem_alt"]:
-                colado = b is ultimo_bloco_alt or (
-                    ultimo_bloco_alt is not None and (b.pagina, b.coluna) == (ultimo_bloco_alt.pagina, ultimo_bloco_alt.coluna)
-                    and 0 <= min(s_.y0 for s_ in linha.spans) - ultimo_y1 < 6
-                )
-                if colado or alt_atual != "E":
-                    atual["alternativas"][alt_atual].append(t)
-                    ultimo_bloco_alt, ultimo_y1 = b, linha_y1(linha)
-                else:  # depois da última alternativa, outro bloco: texto-base da(s) próxima(s) questão(ões)
-                    if not pendente_blocos or pendente_blocos[-1] is not b:
-                        pendente.append(t)
-                        pendente_blocos.append(b)
-                    else:
-                        pendente[-1] += " " + t
-                continue
-            atual["linhas"].append(t)
-            if b not in atual["blocos"]:
-                atual["blocos"].append(b)
 
     for q in questoes:
         q["enunciado"] = juntar_linhas(q.pop("linhas"))
