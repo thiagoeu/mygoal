@@ -38,7 +38,7 @@ As questões com problema (fórmulas ilegíveis, gabarito faltando) ficam em **Q
 ```bash
 npm test                                   # estatísticas e banco (Postgres em memória com PGlite): 53 testes
 npm run lint && npm run build
-pytest importador                          # importador: 21 testes
+pytest importador                          # importador: 20 testes
 node --env-file=.env.local scripts/rls-check.mjs   # contra o Supabase em execução: um usuário não vê dados de outro
 ```
 

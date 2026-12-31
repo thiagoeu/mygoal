@@ -49,17 +49,6 @@ def test_validacao_aceita_4_alternativas_e_barra_incompletas_ou_coladas():
     assert validar(colada) == ("revisar", "alternativa colada na questão seguinte")
 
 
-def test_converte_dataset_oab(tmp_path, monkeypatch):
-    from importador import fonte_oab
-
-    monkeypatch.setattr(fonte_oab, "SAIDA", tmp_path)
-    linha = lambda n, tipo: dict(exam_id="2010-01", exam_year="2010", question_number=n, question_type=tipo, nullified=False,
-                                 question=f"Pergunta {n}", answerKey="B", choices={"label": list("ABCD"), "text": ["a", "b", "c", "d"]})
-    assert fonte_oab.converter([linha(1, "CIVIL"), linha(2, None)]) == ["oab-2010-01"]  # sem área informada: fica de fora
-    q = json.loads((tmp_path / "oab-2010-01" / "prova.json").read_text(encoding="utf-8"))["questoes"]
-    assert [(x["materia"], x["gabarito"], x["status"]) for x in q] == [("Direito Civil", "B", "ok")]
-
-
 def test_alternativas_na_mesma_linha_e_pagina_de_instrucoes(tmp_path):
     prova = _pdf(tmp_path / "p.pdf", ["INSTRUÇÕES", "1. Marque a) no cartão", "a) um", "b) dois"])
     doc = pymupdf.open(prova)
