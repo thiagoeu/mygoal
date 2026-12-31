@@ -13,6 +13,9 @@ def montar_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="comando", required=True, metavar="comando")
     for nome, ajuda in COMANDOS.items():
         sp = sub.add_parser(nome, help=ajuda, description=ajuda)
+        if nome == "classificar":
+            sp.add_argument("--limiar", type=float, default=0.55, help="similaridade mínima para sugerir (padrão 0.55)")
+            sp.add_argument("--sem-llm", action="store_true", help="não consulta o modelo de linguagem, mesmo com LLM_MODEL definido")
         if nome == "enviar":
             sp.add_argument("pasta", help="pasta gerada por `extrair` (ou só o nome dela, dentro de importador/saida)")
         if nome == "extrair":
@@ -30,6 +33,9 @@ def montar_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = montar_parser().parse_args(argv)
+    if args.comando == "classificar":
+        from .classificar import rodar
+        return rodar(args)
     if args.comando == "enviar":
         from .enviar import rodar
         return rodar(args)

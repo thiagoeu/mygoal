@@ -48,3 +48,25 @@ python -m importador.demo
 
 `pytest importador` (o teste com a prova real é pulado se o PDF não estiver em `importador/provas/`).
 Os PDFs não vão para o git; veja `importador/provas/LEIA-ME.md` para as fontes.
+
+## Classificar por assunto (opcional)
+
+`python -m importador classificar` sugere o assunto (tópico do edital) das questões "sem assunto", sem nunca mexer no que
+você já confirmou na tela. Funciona com **qualquer endpoint compatível com a API da OpenAI** (Ollama, LM Studio, OpenAI,
+OpenRouter…): basta trocar as variáveis em `importador/.env`.
+
+```
+LLM_BASE_URL=http://localhost:11434/v1   # ex.: Ollama local, sem custo
+LLM_API_KEY=                              # vazio para modelos locais
+EMBED_MODEL=nomic-embed-text              # embeddings (camada 1)
+LLM_MODEL=                                # opcional (camada 2): só é consultado quando a similaridade fica abaixo do limiar
+```
+
+Como decide: (1) compara a questão com os tópicos da matéria dela (e com as questões que você já confirmou, que servem de
+exemplos); se a similaridade passa do limiar (`--limiar`, padrão 0,55), grava como **sugerido**; (2) se `LLM_MODEL` estiver
+definido, o modelo só vê as questões abaixo do limiar e só pode responder com um número da lista de tópicos (qualquer outra
+resposta é descartada). Os embeddings ficam em cache (`importador/cache/`), então repetir não gasta nada.
+Você confirma ou troca o assunto na tela **Questões**.
+
+**Calibração:** o limiar 0,55 é um ponto de partida, **não foi calibrado com questões reais** (ainda não há 50 questões
+confirmadas). Depois de confirmar umas 50 na tela, rode `classificar` com `--limiar` diferentes e escolha o que erra pouco.
