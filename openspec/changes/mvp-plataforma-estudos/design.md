@@ -33,7 +33,7 @@ O repositório ainda não tem código, só `openspec/` e `.claude/`. A motivaç�
 | Estilo | **Tailwind CSS** | Layout responsivo sem escrever CSS à parte. | Biblioteca de componentes (shadcn/ui, MUI): fica para quando houver muitos componentes repetidos. |
 | Gráficos | **Recharts** | É declarativo em React e já tem `ReferenceLine` (linha da meta) e lacunas para semanas sem dado. | Chart.js: imperativo, precisa de um wrapper. |
 | Rotas | **React Router** | URLs reais e botão "voltar" funcionando, para 9 telas. | — |
-| Testes do front-end | **Vitest** | Já vem integrado ao Vite e cobre o módulo de estatísticas. | Jest: exige configuração extra. |
+| Testes do front-end e do banco | **Vitest**, com **PGlite** para o banco | O Vitest já vem integrado ao Vite e cobre as estatísticas. O PGlite é um Postgres em memória (WASM), que permite testar migrações, gatilhos e RLS sem conta na nuvem. | Jest: exige configuração extra. Supabase local: exige Docker. |
 | Importador | **Python 3.13** com **PyMuPDF** | O ecossistema de PDF e OCR é o de Python. O PyMuPDF devolve blocos de texto com coordenadas, o que resolve provas em duas colunas, e também renderiza recortes da página, que é o que as figuras precisam. | **pdfplumber**: bom em tabelas, mas mais lento e sem renderização de recortes. **pypdf**: não devolve posição do texto. **Extrair com LLM**: custa tokens, pode inventar texto e não dá para conferir; a regex é verificada pelo gabarito. |
 | Envio do importador | **supabase-py** | Entra com o login do usuário e usa o mesmo RLS do front-end, sem chave de administrador. | API REST à mão: mais código sem ganho. |
 | Testes do importador | **pytest** | Padrão do ecossistema e sem configuração. | — |
@@ -56,7 +56,7 @@ classificar (opcional)            →  sugere o tópico de cada questão "sem as
 **Extração.**
 - `page.get_text("blocks")` devolve os blocos com coordenadas. Em páginas de duas colunas, os blocos são ordenados primeiro pela coluna (esquerda e depois direita) e depois pela posição vertical.
 - Cabeçalhos e rodapés que se repetem na mesma posição em várias páginas são descartados.
-- Um **módulo por banca** em `importador/bancas/<banca>.py` declara as regex dela: início de questão, alternativas, cabeçalhos de seção, texto associado, como a anulada aparece no gabarito. Um dicionário registra os módulos, e uma banca fora dele gera o erro da spec.
+- Um **módulo por banca** em `importador/bancas/<banca>.py` declara as regex dela: início de questão, alternativas, cabeçalhos de seção, texto associado, como a anulada aparece no gabarito. Um dicionário registra os módulos, e uma banca fora dele gera o erro da spec. A primeira banca é a **Cebraspe**, que traz questões de certo ou errado e de múltipla escolha, então valida os dois tipos; as outras entram depois, uma por módulo.
 - Quando o bloco de uma questão contém imagem ou desenho vetorial (tabela, gráfico), o importador grava o recorte da região como PNG. Caracteres suspeitos no texto (como `�`) mandam a questão para "revisar".
 - Se a página tem pouco texto, o PDF é tratado como escaneado: roda o OCRmyPDF se estiver instalado, e as questões saem como "revisar". Sem OCR, o erro explica a instalação.
 
@@ -173,18 +173,21 @@ Cada página chama o supabase-js diretamente e busca os dados de novo depois de 
 ### Ordem de entrega
 
 A extração é o maior risco do projeto, então ela vem antes do resto da interface:
-1. **Base**: scaffold do front-end, migrações `0001` e `0002`, autenticação e o script de verificação da RLS. O importador precisa do login e do esquema para gravar.
-2. **Importador**, com a primeira banca testada em 2 ou 3 provas reais. É o ponto de decisão: se a extração falhar demais, a abordagem é revista antes de investir no resto.
-3. **Matérias e tópicos**, que a classificação e o banco usam.
-4. **Banco de questões e resolução**.
-5. **Sessões, estatísticas e metas**.
-6. **Classificação** (`classificar`), que é opcional e pode ficar por último.
+1. **Base local**: scaffold do front-end e migrações `0001` e `0002`, verificadas num Postgres em memória, sem depender de conta na nuvem.
+2. **Extração do importador**, com a primeira banca (Cebraspe) testada em 2 ou 3 provas reais. É o ponto de decisão: se a extração falhar demais, a abordagem é revista antes de investir no resto.
+3. **Supabase real, autenticação e `enviar`**: criar o projeto, entrar no app, gravar as questões e verificar o Auth, a RLS e o Storage no ambiente de verdade.
+4. **Matérias e tópicos**, que a classificação e o banco usam.
+5. **Banco de questões e resolução**.
+6. **Sessões, estatísticas e metas**.
+7. **Classificação** (`classificar`), que é opcional.
+8. **Deploy e verificação ponta a ponta**.
 
 ### Testes
 
 - **Vitest** em `src/lib/stats.test.ts`, que cobre os cenários das specs `estatisticas` e `metas`: taxa ponderada, virada de domingo para segunda, resposta perto da meia-noite, semanas vazias, sessões e respostas somadas, questão anulada, ordem e empates da sugestão de foco, e "meta batida".
 - **pytest** em `importador/tests/`, com fixtures de **texto sintético** no formato de cada banca (não PDFs reais): extração de questões, certo ou errado, texto associado, casamento com o gabarito, anuladas, validação e seus motivos, matéria por cabeçalho, apelidos e faixa manual, hash de duplicatas e saída do modo escaneado.
-- **Script de verificação da RLS**, `scripts/rls-check.mjs`. Ele entra com dois usuários de teste e confirma que A não lê nem grava dados de B (matérias, sessões, questões, respostas e imagens), que `correta` é calculada pelo servidor e que uma questão "ok" sem gabarito é recusada.
+- **Testes do banco** em `supabase/tests/`, com Vitest e PGlite (Postgres em memória, com stubs mínimos de `auth` e `storage`). Aplicam as migrações e verificam constraints, FKs compostas, cascatas, gatilhos, `montar_lista` e o isolamento por RLS entre dois usuários, sem precisar de conta na nuvem.
+- **Script de verificação no ambiente real**, `scripts/rls-check.mjs`. Entra no Supabase com dois usuários de teste e confirma o que o Postgres em memória não cobre: o Auth, as policies do Storage (A não abre a imagem de B) e que A não lê nem grava dados de B pela API de verdade.
 - O restante é verificado à mão seguindo os cenários das specs.
 
 ## Risks / Trade-offs
@@ -213,6 +216,5 @@ Rollback: na Vercel, promover o deploy anterior. O banco só recebe migrações 
 
 ## Open Questions
 
-- Qual banca entra primeiro no importador. Não muda as specs, mas define o primeiro módulo e as fixtures das tarefas.
 - Qual modelo de embeddings usar e qual o limiar de confiança. São calibrados com cerca de 50 questões reais já confirmadas, na tarefa da classificação, e não alteram as specs.
 - Nome do app e domínio próprio: podem ser decididos depois do MVP.
