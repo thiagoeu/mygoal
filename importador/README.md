@@ -73,3 +73,9 @@ Você confirma ou troca o assunto na tela **Questões**.
 
 **Calibração:** o limiar 0,55 é um ponto de partida, **não foi calibrado com questões reais** (ainda não há 50 questões
 confirmadas). Depois de confirmar umas 50 na tela, rode `classificar` com `--limiar` diferentes e escolha o que erra pouco.
+
+## Dataset aberto da OAB (Hugging Face)
+
+`importador/fonte_oab.py` converte o dataset `eduagarcia/oab_exams` (Exame de Ordem 2010–2018, 4 alternativas, com gabarito) em
+pastas prontas para `enviar`. Exporte a tabela parquet para JSON (`pyarrow`, fora do projeto) e rode
+`python -m importador.fonte_oab oab_exams.json`. O dataset não declara licença: uso pessoal e local.

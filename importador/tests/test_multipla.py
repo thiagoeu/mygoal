@@ -1,4 +1,6 @@
 """Parser genérico de múltipla escolha: PDF sintético (sem depender das provas reais) e a validação das alternativas."""
+import json
+
 
 import pymupdf
 
@@ -45,3 +47,14 @@ def test_validacao_aceita_4_alternativas_e_barra_incompletas_ou_coladas():
     assert validar(_q(alternativas={}))[0] == "revisar"
     colada = _q(alternativas={"A": "x", "B": "y", "C": "z", "D": "R$ 5,00. 20. Um aplicativo de entrega"})
     assert validar(colada) == ("revisar", "alternativa colada na questão seguinte")
+
+
+def test_converte_dataset_oab(tmp_path, monkeypatch):
+    from importador import fonte_oab
+
+    monkeypatch.setattr(fonte_oab, "SAIDA", tmp_path)
+    linha = lambda n, tipo: dict(exam_id="2010-01", exam_year="2010", question_number=n, question_type=tipo, nullified=False,
+                                 question=f"Pergunta {n}", answerKey="B", choices={"label": list("ABCD"), "text": ["a", "b", "c", "d"]})
+    assert fonte_oab.converter([linha(1, "CIVIL"), linha(2, None)]) == ["oab-2010-01"]  # sem área informada: fica de fora
+    q = json.loads((tmp_path / "oab-2010-01" / "prova.json").read_text(encoding="utf-8"))["questoes"]
+    assert [(x["materia"], x["gabarito"], x["status"]) for x in q] == [("Direito Civil", "B", "ok")]
