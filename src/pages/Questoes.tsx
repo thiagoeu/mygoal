@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { Materia, Prova, QuestaoCompleta, Topico } from '../lib/tipos'
 import { supabase } from '../lib/supabase'
 import { cx, Erro, Rotulo, Titulo } from '../ui'
@@ -115,7 +115,7 @@ export default function Questoes() {
 
   return (
     <div>
-      <Titulo>Banco de questões</Titulo>
+      <div className="flex items-start justify-between"><Titulo>Banco de questões</Titulo><Link to="/questoes/nova" className={cx.botao}>Nova questão</Link></div>
       <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-7">
         {sel('banca', 'Banca', uniq(provas.map((p) => p.banca)).map((b) => [String(b), String(b)]))}
         {sel('orgao', 'Órgão', uniq(provas.map((p) => p.orgao)).map((b) => [String(b), String(b)]))}

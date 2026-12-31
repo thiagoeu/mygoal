@@ -6,6 +6,7 @@ import Historico from './pages/Historico'
 import { Cadastro, Login } from './pages/Entrar'
 import Materias from './pages/Materias'
 import Metas from './pages/Metas'
+import NovaQuestao from './pages/NovaQuestao'
 import Questoes from './pages/Questoes'
 import Registrar from './pages/Registrar'
 import Resolver from './pages/Resolver'
@@ -48,6 +49,7 @@ export default function App() {
               <Route path="materias" element={<Materias />} />
               <Route path="metas" element={<Metas />} />
               <Route path="questoes" element={<Questoes />} />
+              <Route path="questoes/nova" element={<NovaQuestao />} />
               <Route path="resolver" element={<Resolver />} />
             </Route>
           </Route>
