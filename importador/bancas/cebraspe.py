@@ -173,7 +173,7 @@ def extrair_questoes(doc: Documento, numeros_validos: set[int] | None = None) ->
     return questoes
 
 
-def ler_gabarito(caminho: str) -> dict[int, str]:
+def ler_gabarito(caminho: str, secao: str | None = None) -> dict[int, str]:  # `secao` não se aplica à Cebraspe
     """Lê o gabarito definitivo: {número: letra}. `X` = anulada. Aceita PDF ou CSV `numero,resposta`."""
     if caminho.lower().endswith(".csv"):
         with open(caminho, newline="", encoding="utf-8") as f:

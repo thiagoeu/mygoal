@@ -29,6 +29,9 @@ python -m importador enviar <nome>
 python -m importador.demo
 ```
 
+Bancas de múltipla escolha (`fgv`, `fcc`, `vunesp`, `ibfc`, `aocp`) usam o parser genérico (`bancas/multipla.md`). Se o PDF do gabarito
+traz vários cargos ou tipos, use `--secao-gabarito "<título do bloco>"`.
+
 - `--materia FAIXA=NOME` define a matéria por faixa de números e vale mais que o cabeçalho da prova. Sem ela, usa-se o
   cabeçalho (`-- LÍNGUA PORTUGUESA --`, com `apelidos.json` para os nomes canônicos); sem nenhum dos dois, a questão vai
   para "revisar" com "matéria não identificada".

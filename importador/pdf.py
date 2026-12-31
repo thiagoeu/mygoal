@@ -112,6 +112,7 @@ def _fundir_linhas(linhas: list[Linha]) -> list[Linha]:
 
 
 RE_ROTULO = re.compile(r"^Quest[ãa]o\s+\d+$")  # nunca é cabeçalho, mesmo no topo da coluna
+RE_SO_NUMERO = re.compile(r"^\d{1,3}$")  # número de questão no topo da coluna (rodapés ficam embaixo e continuam sendo removidos)
 
 
 def _remover_repetidos(blocos: list[Bloco], paginas: int) -> list[Bloco]:
@@ -125,7 +126,7 @@ def _remover_repetidos(blocos: list[Bloco], paginas: int) -> list[Bloco]:
     contagem = Counter({c: len({b.pagina for b, k in zip(blocos, chaves) if k == c}) for c in set(chaves)})
     return [
         b for b, c in zip(blocos, chaves)
-        if RE_ROTULO.match(b.texto.strip()) or not na_margem(b) or contagem[c] < max(3, paginas * 0.5) or len(b.texto) > 120
+        if RE_ROTULO.match(b.texto.strip()) or (RE_SO_NUMERO.match(b.texto.strip()) and b.y0 < 0.5 * b.alt) or not na_margem(b) or contagem[c] < max(3, paginas * 0.5) or len(b.texto) > 120
     ]
 
 

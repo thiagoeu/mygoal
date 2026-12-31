@@ -1,6 +1,11 @@
 """Validação automática das questões extraídas. Função pura: só olha os dados da questão."""
 
+import re
+
 from .texto import tem_suspeito
+
+# alternativa que engoliu o início da questão seguinte: "... 5,00. 20. Um aplicativo ..."
+_RE_COLADA = re.compile(r"[.!?]\s+\d{1,3}\.\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]")
 
 LETRAS = ("A", "B", "C", "D", "E")
 
@@ -11,8 +16,10 @@ def validar(q: dict) -> tuple[str, str | None]:
         return "revisar", "enunciado vazio"
     if q["tipo"] == "multipla_escolha":
         alt = q.get("alternativas") or {}
-        if tuple(alt) != LETRAS or any(not (alt[l] or "").strip() for l in LETRAS):
+        if tuple(alt) not in (LETRAS, LETRAS[:4]) or any(not (alt[l] or "").strip() for l in alt):  # 4 (A–D) ou 5 (A–E) alternativas
             return "revisar", "alternativas incompletas"
+        if any(_RE_COLADA.search(t) for t in alt.values()):
+            return "revisar", "alternativa colada na questão seguinte"
     if not q.get("anulada"):
         if not q.get("gabarito"):
             return "revisar", "sem gabarito"

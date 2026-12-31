@@ -12,6 +12,14 @@ from .extrair import SAIDA
 BUCKET = "questoes-img"
 
 
+def _gabarito_valido(q: dict) -> str | None:
+    """O banco exige que o gabarito exista entre as alternativas; questão incompleta vai para a revisão sem ele."""
+    g = q["gabarito"]
+    if q["tipo"] == "multipla_escolha" and g and g not in (q["alternativas"] or {}):
+        return None
+    return g
+
+
 def _cliente():
     from supabase import create_client
 
@@ -61,7 +69,7 @@ def enviar(pasta: Path, c=None, uid: str | None = None) -> dict:
             caminhos.append(destino)
         linhas.append({
             "prova_id": prova_id, "numero": q["numero"], "tipo": q["tipo"], "enunciado": q["enunciado"],
-            "alternativas": q["alternativas"] or None, "gabarito": q["gabarito"], "anulada": q["anulada"],
+            "alternativas": q["alternativas"] or None, "gabarito": _gabarito_valido(q), "anulada": q["anulada"],
             "status": q["status"], "motivo_revisao": q["motivo_revisao"], "imagens": caminhos, "hash": q["hash"],
             "materia_id": existentes.get(q["materia"].strip().lower()) if q["materia"] else None,
             "texto_id": textos.get(q["texto"]),

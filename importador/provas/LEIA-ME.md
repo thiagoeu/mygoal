@@ -18,3 +18,18 @@ de novo, use as URLs abaixo. Veja em `../bancas/cebraspe.md` o que cada arquivo 
 
 Antes de abrir a plataforma ao público, confira os termos de uso de cada banca sobre a redistribuição
 das provas.
+
+## Provas de múltipla escolha e do INSS
+
+Cada subpasta tem o seu `LEIA-ME.md` com as URLs de origem e as ressalvas (os PDFs também não são versionados):
+`fgv/`, `fcc/`, `vunesp/`, `ibfc/`, `aocp/`, `cesgranrio/`, `quadrix/`, `cebraspe-inss22/`, `cebraspe-outros/`.
+
+Ressalvas que importam ao estudar com elas:
+- **Vunesp**: gabaritos *preliminares*, de cópia pública (arquivos.qconcursos.com); o site oficial bloqueia download automatizado.
+- **FCC**: cópia pública (eticaconcursos.com.br); não se sabe se o gabarito é o preliminar ou o definitivo.
+- **AOCP**: cópia pública; UFABC 2025 é gabarito preliminar.
+- **IBFC**: gabaritos pós-recurso, dos portais da banca.
+- **Cesgranrio** e **Quadrix**: baixadas, mas o importador ainda não as lê com segurança (não foram importadas).
+- **PC-RJ 2021**: o PDF oficial do gabarito tem a tabela cortada; 30 questões ficam "sem gabarito".
+
+Para importar tudo: `python -m importador.demo` e, para cada pasta em `importador/saida/`, `python -m importador enviar <pasta>`.

@@ -45,6 +45,7 @@ def _imagens(pdf, q: dict, pasta: Path, rotulos: dict[int, list]) -> list[str]:
 def extrair(
     prova: str, gabarito: str, banca: str, orgao: str, cargo: str, ano: int,
     tipo: str | None = None, faixas: list[str] | None = None, saida: Path = SAIDA, nome: str | None = None,
+    secao_gabarito: str | None = None,
 ) -> dict:
     modulo = BANCAS.get(banca.lower())
     if modulo is None:
@@ -65,7 +66,7 @@ def extrair(
             lido = str(Path(tmp) / "ocr.pdf")
             subprocess.run(["ocrmypdf", "--force-ocr", "-l", "por", prova, lido], check=True, capture_output=True)
             doc = P.ler_documento(lido)
-    gab = modulo.ler_gabarito(gabarito)
+    gab = modulo.ler_gabarito(gabarito, secao_gabarito)
     questoes = modulo.extrair_questoes(doc, set(gab))
     if not questoes:
         raise ErroExtracao("nenhuma questão encontrada na prova (a banca/layout confere com o PDF?)")
@@ -142,7 +143,7 @@ def imprimir_relatorio(r: dict, destino) -> None:
 
 def rodar(args) -> int:
     try:
-        r = extrair(args.prova, args.gabarito, args.banca, args.orgao, args.cargo, args.ano, args.tipo, args.materia, nome=args.nome)
+        r = extrair(args.prova, args.gabarito, args.banca, args.orgao, args.cargo, args.ano, args.tipo, args.materia, nome=args.nome, secao_gabarito=args.secao_gabarito)
     except (ErroExtracao, ValueError) as e:
         print(f"erro: {e}", file=sys.stderr)
         return 1

@@ -16,15 +16,17 @@ function Editor({ q, materias, topicos, onSalvo, onCancelar }: { q: QuestaoCompl
   async function salvar() {
     const multipla = q.tipo === 'multipla_escolha'
     if (!f.enunciado.trim()) return setErro('O enunciado não pode ficar vazio.')
-    if (multipla && LETRAS.some((l) => !alt[l]?.trim())) return setErro('Preencha as cinco alternativas.')
-    if (f.gabarito && (multipla ? !(f.gabarito in alt) : !['C', 'E'].includes(f.gabarito))) return setErro('O gabarito precisa ser uma das alternativas.')
+    // A–D obrigatórias; E é opcional (provas de 4 alternativas, como IBFC e Vunesp)
+    if (multipla && LETRAS.slice(0, 4).some((l) => !alt[l]?.trim())) return setErro('Preencha ao menos as alternativas A a D.')
+    const alts = Object.fromEntries(Object.entries(alt).filter(([, v]) => v?.trim()))
+    if (f.gabarito && (multipla ? !(f.gabarito in alts) : !['C', 'E'].includes(f.gabarito))) return setErro('O gabarito precisa ser uma das alternativas.')
     if (f.status === 'ok') {
       if (!f.materia_id) return setErro('Para marcar como "ok", escolha a matéria.')
       if (!f.anulada && !f.gabarito) return setErro('Para marcar como "ok", informe o gabarito (ou marque como anulada).')
     }
     const mudouMateria = f.materia_id !== (q.materia_id ?? '')
     const { error } = await supabase.from('questoes').update({
-      enunciado: f.enunciado.trim(), alternativas: multipla ? alt : null, gabarito: f.anulada ? null : f.gabarito || null, anulada: f.anulada,
+      enunciado: f.enunciado.trim(), alternativas: multipla ? alts : null, gabarito: f.anulada ? null : f.gabarito || null, anulada: f.anulada,
       materia_id: f.materia_id || null, topico_id: mudouMateria ? null : f.topico_id || null,
       assunto_confirmado: mudouMateria ? false : f.topico_id !== (q.topico_id ?? '') ? true : q.assunto_confirmado,
       status: f.status, motivo_revisao: f.status === 'ok' ? null : q.motivo_revisao,

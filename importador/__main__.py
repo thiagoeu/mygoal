@@ -27,6 +27,7 @@ def montar_parser() -> argparse.ArgumentParser:
             sp.add_argument("--ano", required=True, type=int)
             sp.add_argument("--tipo", help="rótulo livre; padrão deduzido do formato")
             sp.add_argument("--materia", action="append", default=[], metavar="FAIXA=NOME", help="ex.: 1-10=Português (repetível); sobrepõe o cabeçalho da prova")
+            sp.add_argument("--secao-gabarito", help="regex do título do bloco no gabarito quando há vários cargos/tipos (ex.: 'Técnico Administrativo - TIPO 1')")
             sp.add_argument("--nome", help="nome da pasta de saída (padrão: nome do PDF)")
     return parser
 

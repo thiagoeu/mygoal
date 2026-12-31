@@ -62,7 +62,7 @@ def test_faixa_manual_sobrepoe_cabecalho(prova_sintetica, tmp_path):
 
 def test_banca_nao_suportada(prova_sintetica, tmp_path):
     with pytest.raises(ErroExtracao, match="não suportada"):
-        extrair(*prova_sintetica, "fgv", "X", "Y", 2024, saida=tmp_path)
+        extrair(*prova_sintetica, "bancainexistente", "X", "Y", 2024, saida=tmp_path)
 
 
 def test_arquivo_inexistente(tmp_path):

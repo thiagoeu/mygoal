@@ -44,13 +44,60 @@ DEMO.append(dict(
     faixas=["1-15=Língua Portuguesa", "16-36=Direito Constitucional e Administrativo", "37-45=Administração Pública", "46-50=Atualidades"],
 ))
 
+# Múltipla escolha (parser genérico `bancas/multipla.py`). Matérias por faixa, conferidas nos enunciados.
+# Fontes e ressalvas de cada arquivo: LEIA-ME.md da pasta da banca.
+_VUN = "Gabarito preliminar (Vunesp), cópia do espelho público"
+_FCC = "Espelho público (eticaconcursos), gabarito do caderno Tipo 1"
+_MULT = [
+    dict(nome="fgv-tce-rr-2025-tecnico-adm", banca="fgv", prova="fgv/fgv-tcerr-tecnico-administrativo-2025-prova.pdf", gabarito="fgv/fgv-tcerr-tecnico-administrativo-2025-gabarito.pdf",
+         secao_gabarito="Técnico Administrativo - TIPO 1", orgao="TCE-RR", cargo="Técnico Administrativo", ano=2025, tipo="Múltipla escolha A-E (FGV), caderno Tipo 1",
+         faixas=["1-10=Língua Portuguesa", "11-20=Raciocínio Lógico e Matemática", "21-60=Conhecimentos Específicos", "61-70=Informática"]),
+    dict(nome="fgv-tj-rs-2025-tecnico-adm", banca="fgv", prova="fgv/fgv-tjrs-tecnico-judiciario-adm-jud-2025-prova-tipo04.pdf", gabarito="fgv/fgv-tjrs-tecnico-judiciario-adm-jud-2025-gabarito.pdf",
+         secao_gabarito="Técnico do Poder Judiciário - Área administrativo-judiciária - 4 - Turno Tarde", orgao="TJ-RS", cargo="Técnico Judiciário - Área Administrativo-Judiciária", ano=2025, tipo="Múltipla escolha A-E (FGV), caderno Tipo 4",
+         faixas=["1-28=Língua Portuguesa", "29-52=Raciocínio Lógico", "53-68=Legislação", "69-80=Informática"]),
+    dict(nome="fcc-trt4-2022-tecnico-adm", banca="fcc", prova="fcc/fcc-trt4-tecnico-judiciario-administrativa-2022-prova.pdf", gabarito="fcc/fcc-trt4-tecnico-judiciario-administrativa-2022-gabarito.pdf",
+         orgao="TRT-4", cargo="Técnico Judiciário - Área Administrativa", ano=2022, tipo=_FCC,
+         faixas=["1-15=Língua Portuguesa", "16-21=Raciocínio Lógico e Matemática", "22-45=Conhecimentos Específicos", "46-60=Direito do Trabalho e Processual do Trabalho"]),
+    dict(nome="fcc-trt5-2022-tecnico-adm", banca="fcc", prova="fcc/fcc-trt5-tecnico-judiciario-administrativa-2022-prova.pdf", gabarito="fcc/fcc-trt5-tecnico-judiciario-administrativa-2022-gabarito.pdf",
+         orgao="TRT-5", cargo="Técnico Judiciário - Área Administrativa", ano=2022, tipo=_FCC,
+         faixas=["1-12=Língua Portuguesa", "13-15=Raciocínio Lógico e Matemática", "16-51=Conhecimentos Específicos", "52-60=Direito do Trabalho e Processual do Trabalho"]),
+    dict(nome="fcc-trt9-2022-tecnico-adm", banca="fcc", prova="fcc/fcc-trt9-tecnico-judiciario-administrativa-2022-prova.pdf", gabarito="fcc/fcc-trt9-tecnico-judiciario-administrativa-2022-gabarito.pdf",
+         orgao="TRT-9", cargo="Técnico Judiciário - Área Administrativa", ano=2022, tipo="Espelho público (eticaconcursos), caderno Tipo 5",
+         faixas=["1-14=Língua Portuguesa", "15-21=Raciocínio Lógico e Matemática", "22-51=Direito do Trabalho e Processual do Trabalho", "52-60=Direito Administrativo"]),
+    dict(nome="vunesp-lins-2024-agente-adm", banca="vunesp", prova="vunesp/vunesp-prefeitura-lins-agente-administrativo-2024-prova.pdf", gabarito="vunesp/vunesp-prefeitura-lins-agente-administrativo-2024-gabarito.pdf",
+         orgao="Pref. Lins", cargo="Agente Administrativo", ano=2024, tipo=_VUN,
+         faixas=["1-15=Língua Portuguesa", "16-25=Matemática", "26-30=Informática", "31-50=Conhecimentos Específicos"]),
+    dict(nome="vunesp-paulinia-2025-agente-adm", banca="vunesp", prova="vunesp/vunesp-prefeitura-paulinia-agente-administrativo-2025-prova.pdf", gabarito="vunesp/vunesp-prefeitura-paulinia-agente-administrativo-2025-gabarito.pdf",
+         orgao="Pref. Paulínia", cargo="Agente Administrativo", ano=2025, tipo=_VUN,
+         faixas=["1-10=Língua Portuguesa", "11-15=Matemática", "16-20=Informática", "21-40=Conhecimentos Específicos"]),
+    dict(nome="vunesp-peruibe-2023-agente-adm", banca="vunesp", prova="vunesp/vunesp-prefeitura-peruibe-agente-administrativo-2023-prova.pdf", gabarito="vunesp/vunesp-prefeitura-peruibe-agente-administrativo-2023-gabarito.pdf",
+         secao_gabarito="010. PROVA OBJETIVA", orgao="Pref. Peruíbe", cargo="Agente Administrativo", ano=2023, tipo=_VUN,
+         faixas=["1-8=Língua Portuguesa", "9-16=Matemática", "17-20=Informática", "21-40=Conhecimentos Específicos"]),
+    dict(nome="vunesp-vista-alegre-2024-agente-adm", banca="vunesp", prova="vunesp/vunesp-prefeitura-vistaalegredoalto-agente-administrativo-2024-prova.pdf", gabarito="vunesp/vunesp-prefeitura-vistaalegredoalto-agente-administrativo-2024-gabarito.pdf",
+         orgao="Pref. Vista Alegre do Alto", cargo="Agente Administrativo", ano=2024, tipo=_VUN,
+         faixas=["1-10=Língua Portuguesa", "11-20=Matemática", "21-26=Informática", "27-50=Conhecimentos Específicos"]),
+    dict(nome="ibfc-saeb-ba-2023-tecnico-adm", banca="ibfc", prova="ibfc/ibfc-saeb-ba-tecnico-administrativo-2023-prova.pdf", gabarito="ibfc/ibfc-saeb-ba-tecnico-administrativo-2023-gabarito.pdf",
+         orgao="SAEB-BA", cargo="Técnico Administrativo", ano=2023, tipo="Múltipla escolha A-D (IBFC)",
+         faixas=["1-10=Língua Portuguesa", "11-16=Raciocínio Lógico e Matemática", "17-24=Informática", "25-30=Legislação", "31-50=Conhecimentos Específicos"]),
+    dict(nome="ibfc-cet-santos-2023-assistente-adm", banca="ibfc", prova="ibfc/ibfc-cet-santos-assistente-administrativo-2023-prova.pdf", gabarito="ibfc/ibfc-cet-santos-assistente-administrativo-2023-gabarito.pdf",
+         orgao="CET Santos", cargo="Assistente Administrativo", ano=2023, tipo="Múltipla escolha A-D (IBFC)",
+         faixas=["1-10=Língua Portuguesa", "11-16=Informática", "17-26=Legislação", "27-40=Conhecimentos Específicos"]),
+    dict(nome="aocp-joao-pessoa-2021-assistente-adm", banca="aocp", prova="aocp/aocp-pref-joaopessoa-assistente-administrativo-2021-prova.pdf", gabarito="aocp/aocp-pref-joaopessoa-assistente-administrativo-2021-gabarito.pdf",
+         secao_gabarito="ASSISTENTE ADMINISTRATIVO - PROVA 1", orgao="Pref. João Pessoa", cargo="Assistente Administrativo", ano=2021, tipo="Gabarito pós-recursos (AOCP), caderno Tipo 01, espelho público",
+         faixas=["1-10=Língua Portuguesa", "11-15=Raciocínio Lógico e Matemática", "16-20=Informática", "21-60=Conhecimentos Específicos"]),
+    dict(nome="aocp-ufabc-2025-assistente-adm", banca="aocp", prova="aocp/aocp-ufabc-assistente-administracao-2025-prova.pdf", gabarito="aocp/aocp-ufabc-assistente-administracao-2025-gabarito.pdf",
+         secao_gabarito="ASSISTENTE EM ADMINISTRAÇÃO - PROVA 1", orgao="UFABC", cargo="Assistente em Administração", ano=2025, tipo="Gabarito preliminar (AOCP), caderno Tipo 01, espelho público",
+         faixas=["1-10=Língua Portuguesa", "11-15=Raciocínio Lógico e Matemática", "16-40=Conhecimentos Específicos"]),
+]
+DEMO.extend(_MULT)
+
 
 def main() -> None:
     for d in DEMO:
         try:
             r = extrair(
-                str(PROVAS / d["prova"]), str(PROVAS / d["gabarito"]), "cebraspe", d["orgao"], d["cargo"], d["ano"],
-                d.get("tipo"), d["faixas"], nome=d["nome"],
+                str(PROVAS / d["prova"]), str(PROVAS / d["gabarito"]), d.get("banca", "cebraspe"), d["orgao"], d["cargo"], d["ano"],
+                d.get("tipo"), d["faixas"], nome=d["nome"], secao_gabarito=d.get("secao_gabarito"),
             )
             imprimir_relatorio(r, __import__("sys").stdout)
         except ErroExtracao as e:
