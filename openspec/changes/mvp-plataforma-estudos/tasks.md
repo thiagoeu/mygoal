@@ -29,7 +29,7 @@
 - [x] 3.2 Implementar o cliente Supabase, as telas `/login` e `/cadastro`, a rota protegida e o logout; verificar manualmente os cenários da spec `autenticacao`: cadastro válido, senha curta, e-mail repetido, credenciais erradas com a mensagem única, sessão mantida ao recarregar, logout e redirecionamento sem login.
 - [x] 3.3 Implementar o comando `enviar` (login do usuário, upload das imagens, gravação de prova, textos, matérias e questões com `ignore_duplicates`, e relatório); verificar enviando uma prova real e vendo as questões no Supabase, repetindo o envio sem criar nada novo e com uma senha errada que não grava nada.
 - [x] 3.4 Escrever `scripts/rls-check.mjs` contra o Supabase real; verificar que ele passa, mostrando que o usuário A não lê nem grava dados do B (matérias, sessões, questões e respostas), não abre a imagem de uma questão do B e não registra resposta a questão do B.
-- [ ] 3.5 Escrever o `README.md` da raiz com a criação do projeto Supabase, as migrações, o Auth, as variáveis de ambiente e como rodar o app, os testes e o `rls-check`; verificar seguindo-o do zero num clone novo do repositório.
+- [x] 3.5 Escrever o `README.md` da raiz com a criação do projeto Supabase, as migrações, o Auth, as variáveis de ambiente e como rodar o app, os testes e o `rls-check`; verificar seguindo-o do zero num clone novo do repositório.
 
 ## 4. Matérias e tópicos
 
@@ -59,12 +59,12 @@
 - [x] 7.2 Implementar o comando `classificar` com a sugestão por similaridade (numpy), o limiar configurável, os exemplos confirmados, a restrição aos tópicos da matéria e o respeito aos assuntos confirmados; verificar com testes de vetores sintéticos para cada cenário da spec `classificacao-assunto`.
 - [x] 7.3 Implementar a consulta opcional ao modelo de linguagem só para as questões abaixo do limiar, aceitando apenas um número válido da lista de tópicos; verificar com testes contra o servidor falso que uma resposta fora da lista é descartada.
 - [x] 7.4 Implementar na tela `/questoes` a confirmação e a troca do assunto, com os estados "sem assunto", "sugerido" e "confirmado"; verificar manualmente os cenários de confirmação da spec e que uma nova rodada do `classificar` não altera o confirmado.
-- [ ] 7.5 Calibrar o modelo de embeddings e o limiar com cerca de 50 questões reais já confirmadas e documentar os valores padrão e o uso do `classificar` no `importador/README.md`; verificar anotando a taxa de acerto medida.
+- [ ] 7.5 Calibrar o modelo de embeddings e o limiar com cerca de 50 questões reais já confirmadas e documentar os valores padrão e o uso do `classificar` no `importador/README.md`; verificar anotando a taxa de acerto medida. **Pendente:** exige ~50 questões já confirmadas e um modelo de embeddings, que ainda não existem; o limiar 0,55 é provisório (ver `importador/README.md`).
 
 ## 8. Deploy e verificação ponta a ponta
 
-- [ ] 8.1 Adicionar o `vercel.json` com o rewrite para `index.html` e publicar o site na Vercel com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`; verificar que a URL pública abre, que o login funciona e que recarregar `/materias` não dá erro 404.
-- [ ] 8.2 Percorrer o fluxo completo (importar uma prova, revisar as questões em "revisar", montar uma lista, responder, registrar uma sessão e definir metas) e rodar `npm test`, `pytest`, `node scripts/rls-check.mjs` e `openspec validate mvp-plataforma-estudos --strict`; verificar que tudo passa e que o painel mostra as estatísticas das sessões e das respostas.
+- [ ] 8.1 Adicionar o `vercel.json` com o rewrite para `index.html` e publicar o site na Vercel com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`; verificar que a URL pública abre, que o login funciona e que recarregar `/materias` não dá erro 404. **Pendente:** o `vercel.json` está pronto, mas a publicação exige a conta do usuário na Vercel e um projeto Supabase na nuvem.
+- [x] 8.2 Percorrer o fluxo completo (importar uma prova, revisar as questões em "revisar", montar uma lista, responder, registrar uma sessão e definir metas) e rodar `npm test`, `pytest`, `node scripts/rls-check.mjs` e `openspec validate mvp-plataforma-estudos --strict`; verificar que tudo passa e que o painel mostra as estatísticas das sessões e das respostas.
 
 ## Workflow follow-up
 
