@@ -8,11 +8,12 @@ import { QuestaoView } from './QuestaoView'
 type Resultado = { questao: QuestaoCompleta; resposta: string | null; correta: boolean | null }
 
 export default function Resolver() {
-  const idsRevisao = (useLocation().state as { ids?: string[] } | null)?.ids
+  const estado = useLocation().state as { ids?: string[]; materia?: string } | null
+  const idsRevisao = estado?.ids
   const [materias, setMaterias] = useState<Materia[]>([])
   const [topicos, setTopicos] = useState<Topico[]>([])
   const [provas, setProvas] = useState<Prova[]>([])
-  const [f, setF] = useState({ banca: '', materia: '', topico: '', ano: '', qtd: '10', naoResolvidas: false, erradas: false })
+  const [f, setF] = useState({ banca: '', materia: estado?.materia ?? '', topico: '', ano: '', qtd: '10', naoResolvidas: false, erradas: false })
   const [lista, setLista] = useState<QuestaoCompleta[] | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ContinuarAssistindo } from '../components/ContinuarAssistindo'
 import { lerTudo } from '../lib/paginar'
 import {
   eventosDeRespostas, eventosDeSessoes, evolucaoSemanal, formatarMinutos, porAssuntoEBanca, porMateria, progressoMetas, resumo,
@@ -58,6 +59,7 @@ export default function Dashboard() {
   if (c.eventos.length === 0)
     return (
       <div><Titulo>Painel</Titulo>
+        <ContinuarAssistindo />
         <div className={cx.cartao}><p className="mb-2">Ainda não há dados para mostrar.</p>
           <p className="text-sm text-slate-600">Comece <Link className="text-indigo-700 underline" to="/resolver">resolvendo questões</Link> ou <Link className="text-indigo-700 underline" to="/registrar">registrando uma sessão de estudo</Link>. As estatísticas aparecem aqui sozinhas.</p></div>
       </div>
@@ -72,6 +74,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <Titulo>Painel</Titulo>
+      <ContinuarAssistindo />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Cartao titulo="Tempo estudado" valor={formatarMinutos(c.total.minutos)} sub="soma das sessões registradas" />
         <Cartao titulo="Questões resolvidas" valor={String(c.total.questoes)} sub={`${c.total.acertos} acertos`} />

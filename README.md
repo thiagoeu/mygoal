@@ -33,10 +33,17 @@ python -m importador enviar pf-2021-agente            # envia para a sua conta (
 Detalhes, outras bancas e classificação por assunto: [importador/README.md](importador/README.md).
 As questões com problema (fórmulas ilegíveis, gabarito faltando) ficam em **Questões → Status: Para revisar**.
 
+### Aulas do YouTube
+
+- **Trilhas** (`/trilhas`): catálogo de playlists por matéria, com o motivo da escolha e as fontes. "Adicionar trilha" cria a matéria e cadastra as playlists na ordem. O catálogo fica em `src/data/trilhas.ts`; `node scripts/conferir-playlists.mjs` confere se todos os links ainda existem no YouTube (rode de vez em quando: playlists mudam e somem).
+- **Aulas** (`/aulas`): cole o link de qualquer playlist pública ou não listada. O site vê em que aula e em que minuto você parou (salvo sozinho a cada 10 s, ao pausar, trocar de aula ou fechar a aba), conclui a aula a partir de 90% e o botão **Continuar** (também no painel) volta ao ponto exato.
+- Cada playlist pode ser ligada a uma matéria; o botão "Resolver questões desta matéria" abre a resolução já filtrada.
+- Usa só o player oficial incorporado do YouTube (sem chave de API). O vídeo toca no site, não é baixado.
+
 ## Testes
 
 ```bash
-npm test                                   # estatísticas e banco (Postgres em memória com PGlite): 53 testes
+npm test                                   # estatísticas, banco (Postgres em memória com PGlite) e regras das aulas: 83 testes
 npm run lint && npm run build
 pytest importador                          # importador: 20 testes
 node --env-file=.env.local scripts/rls-check.mjs   # contra o Supabase em execução: um usuário não vê dados de outro

@@ -39,8 +39,13 @@ try {
   confere('A: contagem de respostas por matéria', !cont.error && cont.count === 1, cont.error?.message)
   confere('A: abre a própria imagem', !(await A.c.storage.from('questoes-img').createSignedUrl(caminho, 60)).error)
 
+  const pl = ok(await A.c.from('playlists').insert({ youtube_id: 'PL' + sufixo, titulo: 'Playlist do A', materia_id: mat.id }).select().single(), 'playlist')
+  const au = ok(await A.c.from('aulas').insert({ playlist_id: pl.id, video_id: 'v' + sufixo, posicao: 1, ponto_s: 90 }).select().single(), 'aula')
+  const emb2 = await A.c.from('playlists').select('id,titulo,materia_id,aulas(id,posicao,ponto_s,concluida)')
+  confere('A: consulta de playlists com aulas', !emb2.error && emb2.data[0]?.aulas?.length === 1, emb2.error?.message)
+
   // --- B tenta ler
-  for (const t of ['materias', 'sessoes', 'provas', 'questoes', 'respostas']) {
+  for (const t of ['materias', 'sessoes', 'provas', 'questoes', 'respostas', 'playlists', 'aulas']) {
     const r = await B.c.from(t).select('*')
     confere(`B não lê ${t} do A`, !r.error && r.data.length === 0, JSON.stringify(r.error ?? r.data))
   }
@@ -53,11 +58,15 @@ try {
   confere('B não cria sessão na matéria do A', !!(await B.c.from('sessoes').insert({ materia_id: mat.id, data: new Date().toISOString().slice(0, 10), minutos: 10 })).error)
   confere('B não registra resposta a questão do A', !!(await B.c.from('respostas').insert({ questao_id: q.id, resposta: 'C' })).error)
   confere('B não envia imagem para a pasta do A', !!(await B.c.storage.from('questoes-img').upload(`${A.id}/x.png`, png, { contentType: 'image/png' })).error)
+  confere('B não cria playlist ligada à matéria do A', !!(await B.c.from('playlists').insert({ youtube_id: 'PLb' + sufixo, titulo: 'x', materia_id: mat.id })).error)
+  await B.c.from('aulas').update({ ponto_s: 5, concluida: true }).eq('id', au.id)
+  await B.c.from('playlists').delete().eq('id', pl.id)
   await B.c.from('materias').update({ nome: 'invadida' }).eq('id', mat.id)
   await B.c.from('questoes').delete().eq('id', q.id)
   const depois = ok(await A.c.from('materias').select('nome').eq('id', mat.id), 'releitura')
   const aindaQ = ok(await A.c.from('questoes').select('id').eq('id', q.id), 'releitura q')
-  confere('B não altera nem apaga dados do A', depois[0]?.nome === 'Matéria do A' && aindaQ.length === 1)
+  const aulaDepois = ok(await A.c.from('aulas').select('ponto_s,concluida').eq('id', au.id), 'releitura aula')
+  confere('B não altera nem apaga dados do A', depois[0]?.nome === 'Matéria do A' && aindaQ.length === 1 && aulaDepois[0]?.ponto_s === 90 && aulaDepois[0]?.concluida === false)
   confere('a resposta confirmada não pode ser alterada (sem UPDATE)', (await A.c.from('respostas').update({ resposta: 'C' }).eq('id', resp.id).select()).data?.length !== 1)
 } finally {
   // limpeza: apagar as matérias leva junto sessões, questões e respostas; as provas e imagens são apagadas à parte
